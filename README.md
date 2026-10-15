@@ -1,7 +1,7 @@
 # md2docx-historypaper-skill
 
 <p align="center">
-  <img src="./assets/readme/hero.svg" width="100%" alt="md2docx-historypaper-skill：把 Markdown 论文转成《历史研究》体系投稿级 docx——左侧为 Markdown 源稿，中间朱笔批注列出转换动作，右侧为排版后的论文页（黑体标题、楷体关键词、宋体正文、当页下①脚注）。图中论文与引证为合成样例">
+  <img src="./assets/readme/hero@2x.png" width="100%" alt="md2docx-historypaper-skill：把 Markdown 论文转成《历史研究》体系投稿级 docx——左侧为 Markdown 源稿，中间朱笔批注列出转换动作，右侧为排版后的论文页（黑体标题、楷体关键词、宋体正文、当页下①脚注）。图中论文与引证为合成样例">
 </p>
 
 仓库：https://github.com/Haoo-7/md2docx-historypaper-skill
@@ -13,7 +13,7 @@
 最终得到：一份可直接投稿的 docx（黑体三号标题、楷体小四摘要、宋体小四正文、当页下①编号脚注、规范化引证），以及一份"补了哪些页码、改了哪些笔误、还剩哪些缺口"的清单。
 
 <p align="center">
-  <img src="./assets/readme/pipeline.svg" width="100%" alt="四步流水线：spec.json 经 build_paper.py、postprocess.py 到 verify_docx.py，全部脚本化，失败即报错、可复跑">
+  <img src="./assets/readme/pipeline@2x.png" width="100%" alt="四步流水线：spec.json 经 build_paper.py、postprocess.py 到 verify_docx.py，全部脚本化，失败即报错、可复跑">
 </p>
 
 ## 安装
@@ -77,8 +77,19 @@ npx skills add Haoo-7/md2docx-historypaper-skill
 | `references/format-spec.md` | 《历史研究》格式与引证体例参数表 |
 | `references/pitfalls.md` | 踩坑记录与验证清单 |
 | `references/spec-example.json` | 合成最小 spec 样例 |
-| `assets/readme/hero.svg` | 首页主视觉（Markdown 源稿 → 投稿级 docx） |
-| `assets/readme/pipeline.svg` | 四步流水线图 |
+| `assets/readme/hero@2x.png`<br>`assets/readme/pipeline@2x.png` | README 实际引用的配图（2 倍图，跨平台渲染一致） |
+| `assets/readme/hero.svg`<br>`assets/readme/pipeline.svg` | 上述两图的矢量源文件，改图后需重新导出 |
+
+## 配图重新导出
+
+改过 SVG 后用 Chrome/Edge 无头渲染导出 2 倍图（`--window-size` 与 SVG 的 viewBox 一致）：
+
+```bash
+chrome --headless=new --default-background-color=00000000 --force-device-scale-factor=2 --window-size=1200,480 --screenshot=assets/readme/hero@2x.png "file://$PWD/assets/readme/hero.svg"
+chrome --headless=new --default-background-color=00000000 --force-device-scale-factor=2 --window-size=1200,320 --screenshot=assets/readme/pipeline@2x.png "file://$PWD/assets/readme/pipeline.svg"
+```
+
+`--default-background-color=00000000` 保留圆角外的透明通道，避免深色模式下露出白色方角。
 
 ## 许可
 

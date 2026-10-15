@@ -7,7 +7,7 @@
   <defs>
     <style>
       .mono { font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace; }
-      .hei  { font-family: "PingFang SC", "Microsoft YaHei", SimHei, "Heiti SC", sans-serif; }
+      .hei  { font-family: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", SimHei, sans-serif; }
     </style>
   </defs>
 
