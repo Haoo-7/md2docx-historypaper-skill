@@ -4,6 +4,12 @@
   <img src="./assets/readme/hero@2x.png" width="100%" alt="md2docx-historypaper-skill：把 Markdown 论文转成《历史研究》体系投稿级 docx——左侧为 Markdown 源稿，中间朱笔批注列出转换动作，右侧为排版后的论文页（黑体标题、楷体关键词、宋体正文、当页下①脚注）。图中论文与引证为合成样例">
 </p>
 
+<p align="center">
+  <img src="https://img.shields.io/badge/%E8%BE%93%E5%85%A5%20%E2%86%92%20%E8%BE%93%E5%87%BA-Markdown%20%E2%86%92%20docx-9a3412?style=flat&labelColor=454545" alt="输入 → 输出: Markdown → docx"> <img src="https://img.shields.io/badge/%E5%BC%95%E8%AF%81%E4%BD%93%E4%BE%8B-%E8%A7%84%E8%8C%83%E5%8C%96%20%C2%B7%20%E9%A1%B5%E7%A0%81%E8%A1%A5%E5%85%A8-9a3412?style=flat&labelColor=454545" alt="引证体例: 规范化 · 页码补全"> <img src="https://img.shields.io/badge/Python-3.10%2B-9a3412?style=flat&labelColor=454545" alt="Python: 3.10+">
+  <br>
+  <img src="https://img.shields.io/badge/%E6%9C%9F%E5%88%8A%E4%BD%93%E7%B3%BB-%E3%80%8A%E5%8E%86%E5%8F%B2%E7%A0%94%E7%A9%B6%E3%80%8B%20%C2%B7%20%E3%80%8A%E5%8F%B2%E6%98%9F%E3%80%8B-9a3412?style=flat&labelColor=454545" alt="期刊体系: 《历史研究》 · 《史星》"> <img src="https://img.shields.io/badge/%E6%9E%84%E5%BB%BA%E6%96%B9%E5%BC%8F-%E6%9C%AC%E5%9C%B0%E8%84%9A%E6%9C%AC%20%7C%20WorkBuddy-9a3412?style=flat&labelColor=454545" alt="构建方式: 本地脚本 | WorkBuddy"> <a href="https://github.com/Haoo-7/md2docx-historypaper-skill/blob/main/LICENSE"><img src="https://img.shields.io/badge/MIT-9a3412?style=flat" alt="MIT"></a>
+</p>
+
 仓库：https://github.com/Haoo-7/md2docx-historypaper-skill
 
 ## 价值
