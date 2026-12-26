@@ -27,4 +27,16 @@
 
 ## 验证
 
-`scripts/verify_docx.py <docx> --spec <spec.json>` 固化了全部可机械判定项（zip、脚注标记与条目一一对应、id 从 2 开始、separator/①编号/每页重排、docDefaults 两端对齐+firstLineChars=200+TNR/宋体、无 SimSun 西文、脚注小五无 Arial、标题黑体居中无缩进、页脚 PAGE、无残留占位符、脚注数量/编号-内容/斜体数与 spec 一致）。退出码非 0 逐项修完再交付；之后再用 editor_sdk 全新 `open_file` 确认 XML 可解析。
+`scripts/verify_docx.py <docx> --spec <spec.json>` 固化了全部可机械判定项（zip、脚注标记与条目一一对应、id 从 2 开始、separator/①编号/每页重排、docDefaults 两端对齐+firstLineChars=200+TNR/宋体、无 SimSun 西文、脚注小五无 Arial、标题黑体居中无缩进、页脚 PAGE、无残留占位符、脚注数量/编号-内容/斜体数与 spec 一致）。退出码非 0 逐项修完再交付；之后再用 `scripts/strict_check_docx.py <docx>` 做 OOXML 包级严格校验，并在 Windows 下尽量用 Word COM 只读打开确认无损坏弹窗。
+
+## OOXML 严格校验、精确页码与定稿保护（实测增补）
+
+15. **`docProps/core.xml` 自闭合 `<dc:title/>` 导致重复 `<dc:title>`**：`python-docx` 默认模板自带空的自闭合 `<dc:title/>`，若代码用 `if "<dc:title>" in core` 判断会漏匹配并追加第二个 `<dc:title>`，违反 `CT_CoreProperties`（`maxOccurs="1"`），Microsoft Word 会直接弹出「发现无法读取的内容」（LibreOffice/WPS 常放行）。`scripts/build_paper_local.py` 已修复，交付前用 `scripts/strict_check_docx.py` 拦查。
+16. **OOXML 子元素顺序与 `xmlns:r` 命名空间**：`<w:pPr>` 中 `w:keepNext` 须在 `spacing/ind/jc` **之前**、`w:jc` 须在 `spacing/ind` **之后**、`w:sectPr` 须在末尾；`<w:rPr>` 中 `w:i`/`w:iCs` 须位于 `w:rFonts` 与 `w:sz`/`w:szCs` **之间**；`<w:document>` 若缺 `xmlns:r`，写入 `footerReference`/`headerReference` 的 `r:id` 即成非良构 XML。
+17. **脚注页码精确核定与 OCR/电子版陷阱**：
+    - 禁止以全文页码范围（如 `第57—66页`、`pp. 3-43`）替代具体引证页码；每条事实、数据、引文须定位到原件实际印刷页；
+    - 切忌把 PDF 页序当印刷页码，须从页眉/页脚计算偏移；警惕扫描 PDF 的 **OCR 页脚反序数字**（如 `'5 7'` 实为 `75`、`'8 5'` 实为 `58`）与**数字内部被插入空格**（如 `75. 37%`、`4 700 万`），检索前先正则消除数字间空白，存疑页渲染 PNG 目视核对；
+    - 手术修改 `word/footnotes.xml` 时注意 `w:id` 因 `-1`/`0` 留给 separator 而从 `2` 起算（`fn N` 对应 `w:id = N+1`），切勿错位替换；
+    - **原书附录确无印刷页码时直接写`附录一《……》`，无需特别标注`（无页码）`**；仅存无页码 `.epub` 电子版时不臆造纸书页码。
+18. **定稿/过检正文保护与 `~$` 锁文件**：当用户明确已手动微调或通过 AI 检测（如朱雀），仅要求核定页码或改引文格式时，**严禁从 Markdown 重建**；直接解压修改 `word/footnotes.xml` 并断言 `word/document.xml` SHA-256 修改前后完全一致。写入前检查 `~$*.docx` 锁文件，若正被 Word 占用则另存新文件名，绝不强杀用户 Word 进程。
+19. **Word COM 实测与 PowerShell 转义坑**：Windows 下用 `New-Object -ComObject Word.Application` 设 `Visible=$false`、`DisplayAlerts=0` 只读打开并调用 `ComputeStatistics`，可捕获 XML 脚本难察觉的 schema 弹窗；复杂 Python/PS 逻辑写入独立 `.py`/`.ps1` 文件并以 `python -X utf8` 运行，避免内联引号与 `$` 被 PowerShell 吞噬。

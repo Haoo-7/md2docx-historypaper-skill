@@ -12,8 +12,9 @@ agent_created: true
 
 ## 前置
 
-- 本 skill 的构建通道依赖 WorkBuddy 宿主的 **editor_sdk（edsdk.py）**；换宿主需替换 `scripts/build_paper.py` 的构建段，格式参数、引证规则与后处理逻辑可保留。edsdk 目录默认取 WorkBuddy 安装路径，可用环境变量 `MD2DOCX_EDSDK_DIR` 覆盖。
-- 解释器：用任一 Python ≥3.10 运行脚本（脚本内部调用 edsdk 时复用同一解释器）；Git Bash 下 `python3` 可用即可。
+- **Antigravity / 独立本地环境（推荐）**：直接运行 `scripts/build_paper_local.py`（依赖 `python-docx` + `lxml`，无需 WorkBuddy 宿主服务，一步完成排版与 OOXML 真脚注注入）。
+- **WorkBuddy 宿主环境**：原 `scripts/build_paper.py` + `scripts/postprocess.py` 通道继续保留（依赖 editor_sdk）。
+- 解释器：Python ≥3.10。
 
 ## 工作流
 
@@ -35,8 +36,13 @@ agent_created: true
 
 - **正文清理**：剥 wikilink（`[[X]]`→X）；删从未被引用的孤儿脚注；修笔误（记录清单，最后逐条回报）。
 - **脚注编号**：按正文出现顺序重排（md 的 [^n] 序号作废）；spec 的 footnotes 必须与占位符一一对应，不允许孤儿——build 有断言拦截。
-- **卷期页码补全**：依次尝试 ① 库内文献笔记 frontmatter ② Zotero 本地 API（key 从笔记 frontmatter 的 zotero-key 取）③ statutes 类去用户原始笔记按锚点块定位页码。
+- **卷期页码补全与精确核定**：依次尝试 ① 库内文献笔记 frontmatter ② Zotero 本地 API（key 从笔记 frontmatter 的 zotero-key 取）③ statutes 类去用户原始笔记按锚点块定位页码。**严禁以全文页码范围替代具体引证页码**——每条引证/数据/观点须按原 PDF 印刷页脚核定具体页码（警惕 PDF 页码≠印刷页码、OCR 页脚数字反序与数字内插空格）；原书附录确无印刷页码时直接写`附录一《……》`，**无需额外标注`（无页码）`**；仅存无页码电子版（如 EPUB）时不臆造纸书页码，只核定可验证来源并透明说明。
+- **定稿/过检正文保护**：若用户已手动微调或通过 AI 检测，仅需补核页码或调整局部脚注时，**严禁从 Markdown 重建覆盖正文**；直接手术修改 `word/footnotes.xml`（注意 `w:id` 从 `2` 起算，即 `fn N` → `w:id = N+1`），并校验 `word/document.xml` SHA-256 字节完全一致；写入前检查 `~$*.docx` 锁文件，遇占用则另存新文件名，绝不强杀 Word。
 - **斜体登记**：外文文献题名/期刊名作为 `italics` 子串登记。
+- **真引文楷体细则（与 `history-forum-format` `--style-profile paper` 保持一致）**：
+  - 并非所有双引号词都改楷体：街区/地名、行话术语、专名、表格/名册栏目名、简短评价词与回指词一律保持宋体。
+  - **真引文内部还要区分：随文短引/部分引（嵌入正文句子、只节引片语或分句，未引全句/全段）保持宋体；只有完整长引句或独立成段引文才改楷体。**
+  - 独立成段引文用 `{"type":"blockquote", ...}`（楷体 `11pt / 1.35x`、左缩进 2 字符、`firstLine=0`）；行内完整长引句用 `{"t":"引文内文","fmt":{"font":"楷体"}}`（外层 `“` `”` 弯引号保持宋体，避免楷体弯引号间距过宽）。
 - 摘要为空：代拟一版（严格据论文自身论点）并在交付说明 flag；无作者信息不编造。
 
 ### 3. 构建 docx
@@ -59,9 +65,10 @@ agent_created: true
 
 ```text
 <python> <skill-dir>/scripts/verify_docx.py <output.docx> --spec <spec.json>
+<python> <skill-dir>/scripts/strict_check_docx.py <output.docx>
 ```
 
-脚本固化全部可机械判定项（zip、脚注对应、编号格式、docDefaults、字体、斜体数、标题、页码、残留占位符），退出码非 0 即有失败项，逐项修完再交付。editor_sdk 通道的最终确认：全新 `open_file` 一次能解析。
+脚本固化全部可机械判定项（zip、脚注对应、编号格式、docDefaults、字体、斜体数、标题、页码、残留占位符），退出码非 0 即有失败项，逐项修完再交付；`strict_check_docx.py` 额外拦截 `core.xml` 重复 `<dc:title>` 与 OOXML 子元素乱序问题。Windows 环境下建议再执行一次 **Word COM 只读打开实测**（`Documents.Open(..., $false, $true)` + `ComputeStatistics`），确认不触发“发现无法读取的内容”弹窗；editor_sdk 通道的最终确认：全新 `open_file` 一次能解析。
 
 ### 6. 交付与回报
 
